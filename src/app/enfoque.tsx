@@ -51,7 +51,7 @@ export default function Enfoque() {
     <Pantalla volver titulo="Enfoque">
       <View style={{ alignItems: 'center', gap: 6 }}>
         <Arena p={fin ? 1 : lleva / total} cae={!!r && !r.pausa} />
-        <T accessibilityRole="timer" style={{ fontFamily: F.titulo, fontSize: 56, lineHeight: 66, fontVariant: ['tabular-nums'] }}>{String(Math.floor(resta / 60)).padStart(2, '0')}:{String(resta % 60).padStart(2, '0')}</T>
+        <T accessibilityRole="timer" style={{ fontFamily: F.cuerpoM, fontSize: 60, lineHeight: 66, fontVariant: ['tabular-nums'] }}>{String(Math.floor(resta / 60)).padStart(2, '0')}:{String(resta % 60).padStart(2, '0')}</T>
         {r?.asignaturaId && <T suave>{e.asignaturas.find((a) => a.id === r.asignaturaId)?.name}</T>}
         {fin && !r && <T tipo="lectura" centro>Se terminó la arena: {bonito(fin)} de estudio. Tomate un descanso.</T>}
       </View>

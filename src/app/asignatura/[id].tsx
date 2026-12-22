@@ -61,7 +61,7 @@ function Cursada({ a }: { a: Asignatura }) {
       <Seccion titulo="Faltas">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <BotonIcono n="menos" nombre="Quitar una falta" style={{ borderWidth: 1.2, borderColor: c.borde, backgroundColor: c.papel }} onPress={() => cambiar('asignaturas', a.id, (r) => ({ absences: Math.max(0, r.absences - 1) }))} />
-          <View style={{ flex: 1 }}><T tipo="titulo" centro color={a.maxAbsences && a.absences >= a.maxAbsences ? c.peligro : c.tinta}>{a.absences}{a.maxAbsences ? ` de ${a.maxAbsences}` : ''}</T><T tipo="nota" centro>{!a.maxAbsences ? 'Poné el máximo en Editar' : a.absences >= a.maxAbsences ? 'Llegaste al máximo' : `Te ${a.maxAbsences - a.absences === 1 ? 'queda 1' : `quedan ${a.maxAbsences - a.absences}`}`}</T></View>
+          <View style={{ flex: 1 }}><T tipo="titulo" centro style={{ fontFamily: F.cuerpoM }} color={a.maxAbsences && a.absences >= a.maxAbsences ? c.peligro : c.tinta}>{a.absences}{a.maxAbsences ? ` de ${a.maxAbsences}` : ''}</T><T tipo="nota" centro>{!a.maxAbsences ? 'Poné el máximo en Editar' : a.absences >= a.maxAbsences ? 'Llegaste al máximo' : `Te ${a.maxAbsences - a.absences === 1 ? 'queda 1' : `quedan ${a.maxAbsences - a.absences}`}`}</T></View>
           <BotonIcono n="mas" nombre="Sumar una falta" style={{ borderWidth: 1.2, borderColor: c.borde, backgroundColor: c.papel }} onPress={() => cambiar('asignaturas', a.id, (r) => ({ absences: r.absences + 1 }))} />
         </View>
       </Seccion>
