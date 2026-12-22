@@ -1,0 +1,11 @@
+# Studianta (app)
+
+Todo lo que una chica necesita, en un mismo lugar. Expo SDK 58, Android, iOS y web, con la misma cuenta y la misma base que studianta.com.
+
+- `src/app`: pantallas (y `api/`, el servidor que habla con NaN). `src/lib`: datos y lógica. `src/ui`: piezas y tema. `src/servidor`: IA.
+- Todo se guarda primero en el teléfono. Con cuenta se sincroniza; ciclo, sellos, tarjetas, exámenes y charla no salen de él.
+- La clave de NaN vive solo en el servidor (`NAN_API_KEY` en Expo). Los modelos están en `src/servidor/nan.ts`.
+
+`npm run tipos` · `npm test` · `npm run probar:exportar` y `npm run probar` (la app en localhost:8099 con un Supabase de mentira) · `node prueba/columnas.mjs`
+
+Publicar: `npm run publicar:web` (servidor y web) · `npm run publicar:app` (actualiza los teléfonos) · `npx eas-cli build -p android --profile production` (APK).
