@@ -1,5 +1,5 @@
 /** Cómo se escribe cada cosa en la base de studianta.com. Funciones puras: se prueban sin red (test/). */
-import type { Asignatura, Cofre, Coleccion, Comida, Entrada, Evento, Meta, Movimiento, Recuerdo } from './tipos.ts'
+import type { Asignatura, Cofre, Coleccion, Comida, Entrada, Evento, FichaIA, Meta, Movimiento, Recuerdo } from './tipos.ts'
 import { diaDe } from './fechas.ts'
 
 export const TABLA: Record<Coleccion, string> = {
@@ -9,10 +9,11 @@ export const TABLA: Record<Coleccion, string> = {
 /** Las columnas que la web guarda cifradas (si la usuaria tiene contraseña de cifrado). */
 export const CIFRADAS: Partial<Record<Coleccion, string[]>> = {
   diario: ['content', 'photo', 'photos'], eventos: ['description'], movimientos: ['description', 'tags'],
-  recuerdos: ['note', 'url', 'title'], cofres: ['name'],
+  recuerdos: ['note', 'url', 'title', 'card', 'ask'], cofres: ['name'],
 }
 const n = (v: any) => (v === undefined || v === '' ? null : v)
 const num = (v: any) => (v === null || v === undefined || v === '' ? undefined : Number(v))
+const leerFicha = (v: any): FichaIA | undefined => { try { const f = typeof v === 'string' ? JSON.parse(v) : v; return f?.titulo ? { ...f, secciones: f.secciones ?? [], datos: f.datos ?? [], lugares: f.lugares ?? [] } : undefined } catch { return undefined } }
 const o = <T,>(v: T | null | undefined) => (v === null ? undefined : v) as T | undefined
 
 export const aFila: { [C in Coleccion]: (r: any) => Record<string, any> } = {
@@ -39,6 +40,7 @@ export const aFila: { [C in Coleccion]: (r: any) => Record<string, any> } = {
   recuerdos: (r: Recuerdo) => ({
     date: r.dia, created_at: r.creado, kind: r.clase, note: n(r.nota), url: n(r.url), title: n(r.titulo), site: n(r.sitio),
     ratio: n(r.forma), seconds: n(r.segs), photo_path: n(r.rutaFoto), video_path: n(r.rutaVideo),
+    card: r.ficha ? JSON.stringify(r.ficha) : null, ask: n(r.pedido),
   }),
   cofres: (c: Cofre) => ({ name: c.nombre, color: c.color, created_at: c.creado, items: c.piezas }),
 }
@@ -62,7 +64,7 @@ export const deFila: { [C in Coleccion]: (f: any) => any } = {
   metas: (r): Meta => ({ id: r.id, name: r.name ?? '', description: r.description ?? '', imageUrl: o(r.image_url), checklist: r.checklist ?? [], status: r.status ?? 'en_proceso', orden: r.sort_order ?? 0 }),
   recuerdos: (r): Recuerdo => ({
     id: r.id, dia: diaDe(r.date), creado: r.created_at, clase: r.kind ?? 'foto', nota: o(r.note), url: o(r.url), titulo: o(r.title), sitio: o(r.site),
-    forma: num(r.ratio), segs: num(r.seconds), rutaFoto: o(r.photo_path), rutaVideo: o(r.video_path),
+    forma: num(r.ratio), segs: num(r.seconds), rutaFoto: o(r.photo_path), rutaVideo: o(r.video_path), ficha: leerFicha(r.card), pedido: o(r.ask),
   }),
   cofres: (r): Cofre => ({ id: r.id, nombre: r.name ?? '', color: r.color ?? 0, creado: r.created_at, piezas: r.items ?? [] }),
 }

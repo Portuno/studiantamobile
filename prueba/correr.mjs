@@ -13,7 +13,7 @@ const env = process.env.NAN_ENV || join(homedir(), 'dev/depromastro/.env')
 const nan = process.env.NAN_API_KEY || (existsSync(env) ? readFileSync(env, 'utf8').match(/^NAN_API_KEY=(.*)$/m)?.[1].trim().replace(/^["']|["']$/g, '') : '') || ''
 const db = {}, u = { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'prueba@studianta.test', user_metadata: {}, app_metadata: {}, created_at: new Date().toISOString() }
 sembrar(db, u.id)
-let sinAlbum = false
+let sinAlbum = false, sinFichas = false
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
 const sesion = () => { const exp = Math.floor(Date.now() / 1000) + 3600; return { access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: u.id, exp, email: u.email })}.x`, token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: 'r', user: u } }
 const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' }
@@ -24,6 +24,7 @@ http.createServer(async (q, r) => {
   let b; try { b = JSON.parse(Buffer.concat(trozos).toString()) } catch {}
   if (url.pathname === '/_db') return da(200, db)
   if (url.pathname === '/_album') { sinAlbum = url.search === '?no'; return da(200, { sinAlbum }) } // como si faltara correr supabase/album.sql
+  if (url.pathname === '/_fichas') { sinFichas = url.search === '?no'; return da(200, { sinFichas }) } // como si faltara supabase/fichas.sql
   if (url.pathname.startsWith('/auth/v1/token')) return b?.password === 'mala123' ? da(400, { code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' }) : da(200, sesion())
   if (url.pathname === '/auth/v1/signup') return da(200, sesion())
   if (url.pathname === '/auth/v1/user') return /^Bearer .+\.x$/.test(q.headers.authorization ?? '') ? da(200, u) : da(401, { msg: 'no' })
@@ -32,6 +33,7 @@ http.createServer(async (q, r) => {
   const tabla = url.pathname.match(/^\/rest\/v1\/(\w+)/)?.[1]
   if (!tabla) return da(404, { message: 'nada' })
   if (sinAlbum && tabla.startsWith('memor')) return da(404, { code: 'PGRST205', message: 'no existe' })
+  if (sinFichas && tabla === 'memories' && (url.searchParams.get('select')?.includes('card') || [b].flat().some((x) => x && 'card' in x))) return da(400, { code: '42703', message: 'column memories.card does not exist' })
   const filas = (db[tabla] ??= []); const fs = [...url.searchParams].filter(([k]) => !['select', 'order', 'limit', 'on_conflict', 'columns'].includes(k))
   const va = (f) => fs.every(([k, v]) => v.startsWith('eq.') ? String(f[k]) === v.slice(3) : v.startsWith('neq.') ? String(f[k]) !== v.slice(4) : v.startsWith('in.') ? v.slice(4, -1).split(',').map((x) => x.replace(/"/g, '')).includes(String(f[k])) : true)
   let out = []

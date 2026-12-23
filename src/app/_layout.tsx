@@ -18,6 +18,7 @@ import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium'
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold'
 import { bajar, cargar, usar } from '@/lib/almacen'
 import { avisarNoche } from '@/lib/avisos'
+import { reintentar } from '@/lib/fichas'
 import { arrancarNube, sincronizar } from '@/lib/nube'
 import { Boton, Fondo, T } from '@/ui/piezas'
 import { Recibir } from '@/ui/Recibir'
@@ -31,9 +32,9 @@ export default function Raiz() {
   const [listo, setListo] = useState(false)
   useEffect(() => {
     cargar(); setListo(true)
-    void arrancarNube().catch(() => {})
+    void arrancarNube().catch(() => {}).finally(reintentar)
     void avisarNoche()
-    const s = AppState.addEventListener('change', (x) => { if (x === 'active') { void sincronizar(); void avisarNoche() } else bajar() })
+    const s = AppState.addEventListener('change', (x) => { if (x === 'active') { void sincronizar(); void avisarNoche(); reintentar() } else bajar() })
     if (Platform.OS === 'web') window.addEventListener('pagehide', bajar)
     return () => { s.remove(); if (Platform.OS === 'web') window.removeEventListener('pagehide', bajar) }
   }, [])

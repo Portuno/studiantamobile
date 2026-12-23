@@ -8,8 +8,10 @@ import { agregar, cambiar, usar, ver } from '@/lib/almacen'
 import { columnas, contestada, formaDe, imagenDe, piezas, porDia, preguntaDe, tapa, type Imagen, type Pieza } from '@/lib/album'
 import { buscarUrl, claseDe } from '@/lib/enlaces'
 import { DIAS, deClave, largo, sumar } from '@/lib/fechas'
+import { pedirFicha } from '@/lib/fichas'
 import { elegirVarios, guardar, guardarEnlace, usarMedio } from '@/lib/medios'
 import { Icono } from './Icono'
+import { Armando, claseDeR, QueInteresa } from './LaFicha'
 import { Boton, Campo, decir, Ficha, Fila, Hoja, Rico, T, toque } from './piezas'
 import { F, papelDe, useTema } from './tema'
 
@@ -43,13 +45,16 @@ export const Losa = memo(function Losa({ p, onPress, marcada }: { p: Pieza; onPr
           : p.entrada.content ? <Rico tam={15.5}>{asomo(p.entrada.content)}</Rico> : null}</View>
       </> : <>
         {img && <Foto img={img} style={{ width: '100%', aspectRatio: 1 / formaDe(p.recuerdo) }} />}
-        {p.clase === 'video' && <View style={[{ alignItems: 'center', justifyContent: 'center' }, img ? { position: 'absolute', right: 9, bottom: p.recuerdo.nota ? undefined : 9, top: p.recuerdo.nota ? 9 : undefined } : { height: 130 }]}>
+        {p.clase === 'video' && <View style={[{ alignItems: 'center', justifyContent: 'center' }, img ? { position: 'absolute', right: 9, bottom: p.recuerdo.nota || p.recuerdo.ficha ? undefined : 9, top: p.recuerdo.nota || p.recuerdo.ficha ? 9 : undefined } : { height: 130 }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 13, paddingHorizontal: 9, height: 26, backgroundColor: 'rgba(30,14,26,0.62)' }}><Icono n="play" t={11} color="#fff" g={2.4} />{p.recuerdo.segs ? <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: F.uiM, fontSize: 11.5, color: '#fff' }}>{p.recuerdo.segs}s</Text> : null}</View>
         </View>}
         {p.clase === 'enlace' && <View style={{ padding: 13, gap: 3 }}>
-          <T numberOfLines={3} style={{ fontFamily: F.uiM, fontSize: 14, lineHeight: 19 }}>{p.recuerdo.titulo || p.recuerdo.sitio || 'Enlace'}</T>
+          <T numberOfLines={3} style={{ fontFamily: F.uiM, fontSize: 14, lineHeight: 19 }}>{p.recuerdo.ficha?.titulo || p.recuerdo.titulo || p.recuerdo.sitio || 'Enlace'}</T>
+          {!!p.recuerdo.ficha && <T tipo="nota" color={c.tinta} numberOfLines={3} style={{ fontSize: 13, lineHeight: 18 }}>{(p.recuerdo.ficha.respuesta || p.recuerdo.ficha.resumen).replace(/\*/g, '')}</T>}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icono n={ICONO_ENLACE[claseDe(p.recuerdo.url)]} t={13} color={c.suave} /><T tipo="nota" numberOfLines={1} style={{ fontSize: 12, flexShrink: 1 }}>{p.recuerdo.sitio}</T></View>
+          <Armando r={p.recuerdo} />
         </View>}
+        {p.clase !== 'enlace' && !p.recuerdo.nota && !!p.recuerdo.ficha && <T numberOfLines={2} style={{ fontFamily: F.uiM, fontSize: 14, lineHeight: 19, padding: 13, paddingVertical: 10 }}>{p.recuerdo.ficha.titulo}</T>}
         {!!p.recuerdo.nota && <T tipo="lectura" numberOfLines={3} style={{ fontSize: 15.5, lineHeight: 21, padding: 13, paddingTop: p.clase === 'enlace' ? 0 : 10 }}>{p.recuerdo.nota}</T>}
       </>}
       {marcada !== undefined && <View style={{ position: 'absolute', top: 8, right: 8, width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: '#fff', backgroundColor: marcada ? c.rosaTinta : 'rgba(30,14,26,0.4)', alignItems: 'center', justifyContent: 'center' }}>{marcada && <Icono n="listo" t={15} color={c.noche ? c.fondo : '#fff'} g={3} />}</View>}
@@ -101,11 +106,11 @@ export function usarSumar(dia: string, cofre?: string) {
   const c = useTema()
   const s = useSafeAreaInsets()
   const [abierta, setAbierta] = useState(false)
-  const [enlace, setEnlace] = useState<string | null>(null)
+  const [enlace, setEnlace] = useState<string | null>(null), [interes, setInteres] = useState('')
   const [va, setVa] = useState<{ n: number; de: number } | null>(null)
   const pregunta = usar((e) => (contestada(e, dia) ? null : preguntaDe(dia)))
   const alCofre = (ids: string[]) => { if (cofre && ids.length) cambiar('cofres', cofre, (x) => ({ piezas: [...ids, ...x.piezas] })) }
-  const cerrar = () => { setAbierta(false); setEnlace(null) }
+  const cerrar = () => { setAbierta(false); setEnlace(null); setInteres('') }
   const fotos = async (de: 'camara' | 'galeria') => {
     cerrar()
     // En el teléfono, la galería se abre recién cuando la hoja terminó de cerrarse. En la web tiene que ser en el mismo toque.
@@ -130,8 +135,8 @@ export function usarSumar(dia: string, cofre?: string) {
         {pregunta && <Pregunta dia={dia} onPress={() => escribir(pregunta)} />}
       </> : <>
         <Campo placeholder="https://" value={enlace} onChangeText={setEnlace} autoFocus autoCapitalize="none" autoCorrect={false} keyboardType="url" />
-        <T tipo="nota">De Spotify, Google Maps, YouTube, Instagram o cualquier página.{Platform.OS === 'android' ? ' También podés compartirlo a Studianta desde esas apps.' : ''}</T>
-        <Boton apagado={!url} onPress={() => { alCofre([guardarEnlace(url!, dia).id]); cerrar() }}>Guardar</Boton>
+        {url ? <QueInteresa clase={claseDe(url)} valor={interes} cambia={setInteres} /> : <T tipo="nota">De Instagram, TikTok, YouTube, X, Spotify, Maps o cualquier página.</T>}
+        <Boton apagado={!url} onPress={() => { const r = guardarEnlace(url!, dia), k = claseDeR(r); alCofre([r.id]); if (interes.trim() || k === 'enlace' || k === 'video') pedirFicha(r.id, interes); cerrar() }}>Guardar</Boton>
       </>}
     </Hoja>
   )

@@ -48,7 +48,7 @@ test('enlaces: título e imagen de la página', () => {
   assert.deepEqual(leerHtml(g, 'https://www.google.com/maps/place/Caf%C3%A9+Tortoni/@-34,-58'), { titulo: 'Café Tortoni', sitio: 'Google Maps', imagen: undefined })
   assert.equal(leerHtml('<title> Hola\n mundo </title><meta property="og:image" content="http://x.com/a.jpg">', 'https://x.com').imagen, undefined)
 })
-test('enlaces: sin señal queda guardado igual', async () => { assert.deepEqual(await traerEnlace('https://youtu.be/x', (async () => { throw new Error('sin red') }) as any), { url: 'https://youtu.be/x', titulo: '', sitio: 'YouTube' }) })
+test('enlaces: sin señal queda guardado igual', async () => { assert.deepEqual(await traerEnlace('https://youtu.be/x', (async () => { throw new Error('sin red') }) as any), { url: 'https://youtu.be/x', titulo: '', sitio: 'YouTube', texto: '', fuente: 'pie' }) })
 test('formato: pone y saca negrita, cursiva y lista', () => {
   assert.deepEqual(darFormato('hola mundo', 0, 4, 'negrita'), { t: '**hola** mundo', a: 2, b: 6 }); assert.deepEqual(darFormato('**hola** mundo', 2, 6, 'negrita'), { t: 'hola mundo', a: 0, b: 4 })
   assert.equal(darFormato('**hola**', 2, 6, 'cursiva').t, '***hola***'); assert.equal(darFormato('hola mundo', 0, 5, 'negrita').t, '**hola** mundo'); assert.deepEqual(darFormato('', 0, 0, 'negrita'), { t: '****', a: 2, b: 2 })

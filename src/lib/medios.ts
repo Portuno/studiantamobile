@@ -9,7 +9,7 @@ import { decir } from '@/ui/piezas'
 import { agregar, cambiar, uid } from './almacen'
 import { momento } from './album'
 import * as disco from './disco'
-import { sitioDe, traerEnlace } from './enlaces'
+import { sitioDe, traerEnlace, type Lectura } from './enlaces'
 import { pedirEnlace } from './ia'
 import { firmar } from './nube'
 import type { Recuerdo } from './tipos'
@@ -72,12 +72,25 @@ export async function guardar(x: Elegido, dia: string): Promise<Recuerdo> {
   const c = await cuadro(x.uri, foto).catch(() => null)
   return agregar('recuerdos', { id, dia, creado: momento(dia), clase: 'video', video: `m:${video}`, foto: c ? `m:${foto}` : undefined, forma: c?.forma ?? (x.ancho ? x.alto / x.ancho : 1), segs: c?.segs ?? x.segs })
 }
+const leidos = new Map<string, Promise<Lectura & { foto?: string }>>()
+/** Lo que hay en un enlace. Se recuerda mientras la app está abierta: la tarjeta y la ficha leen lo mismo. */
+export function leer(url: string): Promise<Lectura & { foto?: string }> {
+  let p = leidos.get(url)
+  if (!p) {
+    p = Platform.OS === 'web' ? pedirEnlace(url) : traerEnlace(url, fetchExpo as any)
+    leidos.set(url, p)
+    // Si no se pudo, la próxima se vuelve a intentar.
+    p.then((x) => { if (!x.titulo && !x.texto) leidos.delete(url) }, () => leidos.delete(url))
+    if (leidos.size > 30) leidos.delete(leidos.keys().next().value!)
+  }
+  return p
+}
 /** Guarda el enlace al instante y después le busca nombre e imagen. */
 export function guardarEnlace(url: string, dia: string): Recuerdo {
   const r = agregar('recuerdos', { dia, creado: momento(dia), clase: 'enlace', url, titulo: '', sitio: sitioDe(url) })
   void (async () => {
     try {
-      const e = Platform.OS === 'web' ? await pedirEnlace(url) : await traerEnlace(url, fetchExpo as any)
+      const e = await leer(url)
       const x: Partial<Recuerdo> = { titulo: e.titulo, sitio: e.sitio || r.sitio }
       const img = (e as any).foto ?? e.imagen
       if (img) try { x.forma = await achicar(await bajar(img, r.id), `${r.id}.jpg`); x.foto = `m:${r.id}.jpg` } catch { /* queda sin imagen */ }

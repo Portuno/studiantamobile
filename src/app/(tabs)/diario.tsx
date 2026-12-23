@@ -12,7 +12,7 @@ import { Boton, BotonIcono, Campo, Ficha, Fila, Hoja, Pantalla, T, toque, Vacio 
 import { Sello } from '@/ui/Sello'
 import { ANIMOS, useTema } from '@/ui/tema'
 
-const texto = (p: Pieza) => (p.clase === 'texto' ? (p.entrada.isLocked || p.entrada._cerrado ? '' : p.entrada.content) : `${p.recuerdo.nota ?? ''} ${p.recuerdo.titulo ?? ''} ${p.recuerdo.sitio ?? ''}`).toLowerCase()
+const texto = (p: Pieza) => (p.clase === 'texto' ? (p.entrada.isLocked || p.entrada._cerrado ? '' : p.entrada.content) : `${p.recuerdo.nota ?? ''} ${p.recuerdo.titulo ?? ''} ${p.recuerdo.sitio ?? ''} ${p.recuerdo.ficha ? JSON.stringify(p.recuerdo.ficha) : ''}`).toLowerCase()
 export default function Album() {
   const { todas, dias } = usarPiezas()
   const sellos = usar((e) => e.sellos), diario = usar((e) => e.diario)

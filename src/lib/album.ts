@@ -34,8 +34,8 @@ export const formaDe = (r: Recuerdo) => Math.min(1.6, Math.max(0.62, r.forma || 
 /** Cuánto ocupa una pieza, en anchos de columna. */
 export function alto(p: Pieza): number {
   if (p.clase === 'texto') return p.entrada.isLocked || p.entrada._cerrado ? 0.45 : (imagenDe(p) ? 0.72 : 0) + 0.3 + Math.min(8, Math.ceil(p.entrada.content.length / 22)) * 0.12
-  if (p.clase === 'enlace') return (imagenDe(p) ? formaDe(p.recuerdo) : 0.3) + 0.38
-  return formaDe(p.recuerdo) + (p.recuerdo.nota ? 0.22 : 0)
+  if (p.clase === 'enlace') return (imagenDe(p) ? formaDe(p.recuerdo) : 0.3) + 0.38 + (p.recuerdo.ficha ? 0.25 : 0)
+  return formaDe(p.recuerdo) + (p.recuerdo.nota || p.recuerdo.ficha ? 0.22 : 0)
 }
 /** Reparte en dos columnas parejas, sin perder el orden. */
 export function columnas(ps: Pieza[]): [Pieza[], Pieza[]] {

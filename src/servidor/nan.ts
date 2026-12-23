@@ -120,9 +120,10 @@ export function fluir(c: Cadena, mensajes: Msj[]): Promise<ReadableStream<Uint8A
     })
   })
 }
-export async function oir(audio: Blob, nombre: string): Promise<string> {
+/** `espanol`: el dictado de ella. Un video puede venir en cualquier idioma. */
+export async function oir(audio: Blob, nombre: string, espanol = true): Promise<string> {
   const f = new FormData()
-  f.append('file', audio, nombre); f.append('model', 'whisper'); f.append('language', 'es')
+  f.append('file', audio, nombre); f.append('model', 'whisper'); if (espanol) f.append('language', 'es')
   const r = await fetch(`${base()}/audio/transcriptions`, { method: 'POST', headers: { authorization: `Bearer ${clave()}` }, body: f, signal: AbortSignal.timeout(60_000) })
   if (r.status === 401) throw new Falla(401, 'La clave de NaN no vale.')
   if (!r.ok) throw new Falla(502, 'No pude escuchar el audio. Probá de nuevo.')

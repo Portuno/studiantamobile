@@ -47,6 +47,18 @@ export type Recuerdo = Registro & {
   foto?: string; video?: string; rutaFoto?: string; rutaVideo?: string
   /** Alto sobre ancho. */
   forma?: number; segs?: number; url?: string; titulo?: string; sitio?: string
+  /** Lo que el Oráculo sacó en limpio, y qué le pidió ella que mirara. */
+  ficha?: FichaIA; pedido?: string
+  /** Falta armar la ficha: cuántas veces se intentó, más uno. Vive solo en el teléfono. */
+  porHacer?: number
+}
+export type TipoFicha = 'receta' | 'lugar' | 'evento' | 'estudio' | 'compra' | 'look' | 'rutina' | 'lectura' | 'pantalla' | 'musica' | 'consejo' | 'noticia' | 'otro'
+export type FichaIA = {
+  tipo: TipoFicha; titulo: string; resumen: string; respuesta?: string
+  secciones: { titulo: string; puntos: string[] }[]; datos: { que: string; valor: string }[]
+  evento?: { titulo: string; fecha: string; hora?: string }; lugares: string[]
+  /** De dónde salió: la página, solo el texto de la publicación, lo que se dice en el video o la imagen. */
+  fuente: 'pagina' | 'pie' | 'voz' | 'imagen'; hecha: string
 }
 /** Una colección. `piezas`: ids de recuerdos y de entradas del diario, la última agregada primero. */
 export type Cofre = Registro & { nombre: string; color: number; creado: string; piezas: string[] }
@@ -60,7 +72,7 @@ export type DiaCiclo = { sangrado?: 0 | 1 | 2 | 3; sintomas?: string[]; nota?: s
 export type Ciclo = { activo: boolean; duracion: number; periodo: number; dias: Record<string, DiaCiclo> }
 export type Mensaje = { id: string; rol: 'user' | 'assistant'; texto: string; asignaturaId?: string }
 export type Perfil = { nombre: string; carrera: string; institucion: string; moneda: string; bienvenida: boolean }
-export type Ajustes = { tema: 'auto' | 'dia' | 'noche'; candado: boolean; modulos: string[]; avisos: boolean; noche: boolean }
+export type Ajustes = { tema: 'auto' | 'dia' | 'noche'; candado: boolean; modulos: string[]; avisos: boolean; noche: boolean; /** Hasta cuándo ya se le ofreció guardar un enlace copiado. */ copiado?: number }
 
 export type Estado = {
   perfil: Perfil; ajustes: Ajustes

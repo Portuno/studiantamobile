@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <share-target android:targetClass="com.studianta.movil.MainActivity">
+    <data android:mimeType="text/plain" />
+    <data android:mimeType="text/*" />
+    <data android:mimeType="image/*" />
+    <data android:mimeType="video/*" />
+    <category android:name="com.studianta.movil.GUARDAR" />
+  </share-target>
+</shortcuts>

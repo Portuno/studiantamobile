@@ -63,8 +63,13 @@ const TOPE = 1000
 /** Lo que entra en el cubo del álbum; un video más pesado queda solo en el teléfono. */
 const PESO = 45_000_000
 
+/** Las columnas de las fichas (supabase/fichas.sql). Sin ellas, la ficha queda en el teléfono y el resto del álbum sube igual. */
+let conFichas = false
 /** ¿Están las tablas del álbum? Mientras no estén, el álbum vive en el teléfono y lo demás sincroniza igual. */
 async function hayAlbum(): Promise<boolean> {
+  const f = await supabase.from(TABLA.recuerdos).select('id,card,ask').limit(1)
+  conFichas = !f.error
+  if (conFichas) return true
   const { error } = await supabase.from(TABLA.recuerdos).select('id').limit(1)
   if (error && !['PGRST205', '42P01'].includes(error.code)) throw error
   return !error
@@ -121,6 +126,7 @@ async function subir(c: Coleccion, id: string) {
     if (c === 'metas' && reg.imageUrl && !enNube(reg.imageUrl)) reg = { ...reg, imageUrl: await subirFoto('vision-board-images', `${id}/${ver().tablero}/${r.id}.jpg`, reg.imageUrl) }
     if (c === 'recuerdos') reg = await subirMedios(id, reg)
     const fila = aFila[c](reg)
+    if (c === 'recuerdos' && !conFichas) { delete fila.card; delete fila.ask }
     for (const col of CIFRADAS[c] ?? []) if (col in fila) fila[col] = cierra(fila[col])
     const dueno = c === 'metas' ? { board_id: ver().tablero } : { user_id: id }
     const q = r._nube
@@ -145,7 +151,10 @@ async function traer(c: Coleccion, id: string) {
     return mal ? { ...r, _cerrado: true } : r
   })
   let junto = juntar(ver()[c] as any[], filas, ver().borrados[c] ?? [], filas.length < TOPE)
-  if (c === 'recuerdos') { const mios = new Map(ver().recuerdos.map((r) => [r.id, r])); junto = junto.map((r) => { const m = mios.get(r.id); return m ? { ...r, foto: m.foto, video: m.video } : r }) }
+  if (c === 'recuerdos') { const mios = new Map(ver().recuerdos.map((r) => [r.id, r])); junto = junto.map((r) => { const m = mios.get(r.id); if (!m) return r
+    // Una ficha que la nube todavía no tiene no se pierde; en cuanto haya lugar, sube.
+    const falta = (m.ficha && !r.ficha) || (m.pedido && !r.pedido)
+    return { ...r, foto: m.foto, video: m.video, porHacer: m.porHacer, ...(falta ? { ficha: r.ficha ?? m.ficha, pedido: r.pedido ?? m.pedido, _sucio: conFichas || r._sucio } : {}) } }) }
   poner({ [c]: junto } as any)
 }
 async function perfil(id: string, correo: string) {

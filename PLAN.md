@@ -5,6 +5,9 @@
 ## Hecho en la 0.9 (23/12)
 Hoy con la semana en miniaturas y el mural · fotos y videos de a varios · canciones, lugares y enlaces con su imagen · compartir a Studianta desde otras apps (Android) · pregunta del día · negrita, cursiva y listas · cofres · lo que vuelve · recordatorio de la noche.
 
+## Hecho en la 0.9.1 (23/12)
+Fichas: de cada enlace, lo que sirve, según lo que ella pida · lee Instagram, TikTok, YouTube, X y páginas; de un video propio, lo que se dice · destinos sugeridos con sus cofres · «Copiaste un enlace».
+
 ## Hasta el 31/12: que ande en teléfonos de verdad
 - [x] Clave de NaN en Expo (Lautaro)
 - [x] Correr `supabase/album.sql` (Lautaro): sin eso, el álbum vive en un solo teléfono

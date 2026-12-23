@@ -4,7 +4,7 @@
     "slug": "studianta",
     "owner": "portuno",
     "description": "Todo lo que una chica necesita, en un mismo lugar",
-    "version": "0.9.0",
+    "version": "0.9.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "studianta",
@@ -18,7 +18,7 @@
     },
     "android": {
       "package": "com.studianta.movil",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#FFF0F5",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -93,7 +93,8 @@
         }
       ],
       "expo-asset",
-      "expo-video"
+      "expo-video",
+      "./plugins/conDestinos"
     ],
     "experiments": {
       "typedRoutes": false

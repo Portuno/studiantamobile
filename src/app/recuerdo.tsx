@@ -9,6 +9,7 @@ import { claseDe } from '@/lib/enlaces'
 import { clave, largo } from '@/lib/fechas'
 import { usarMedio } from '@/lib/medios'
 import { EnCofres, Foto, ICONO_ENLACE } from '@/ui/Album'
+import { LaFicha } from '@/ui/LaFicha'
 import { Mes } from '@/ui/Fecha'
 import { Boton, BotonIcono, Campo, decir, Ficha, Fila, Hoja, Pantalla, preguntar, Subir, T, Vacio } from '@/ui/piezas'
 import { useTema } from '@/ui/tema'
@@ -30,7 +31,8 @@ export default function UnRecuerdo() {
       <Pantalla volver titulo={t[0].toUpperCase() + t.slice(1)} accion={Platform.OS !== 'web' && r.clase !== 'enlace' && medio?.startsWith('file:') ? <BotonIcono n="compartir" nombre="Compartir" onPress={() => void compartir()} /> : undefined}>
         {r.clase === 'video' ? (medio ? <Reproductor key={medio} u={medio} forma={forma} /> : <Vacio texto="Este video está en el teléfono donde lo guardaste." />)
           : (r.foto || r.rutaFoto) && <Pressable disabled={!r.url} accessibilityRole={r.url ? 'link' : 'image'} accessibilityLabel={r.nota || r.titulo || 'Foto'} onPress={abrirEnlace}><Foto img={{ foto: r.foto, ruta: r.rutaFoto }} style={{ width: '100%', aspectRatio: 1 / forma, borderRadius: 22 }} /></Pressable>}
-        {r.clase === 'enlace' && <View style={{ gap: 12 }}><T tipo="titulo">{r.titulo || r.sitio}</T><Boton icono={ICONO_ENLACE[claseDe(r.url)]} clase="linea" onPress={abrirEnlace}>{`Abrir en ${r.sitio || 'el navegador'}`}</Boton></View>}
+        {r.clase === 'enlace' && <View style={{ gap: 12 }}><T tipo="titulo">{r.ficha?.titulo || r.titulo || r.sitio}</T><Boton icono={ICONO_ENLACE[claseDe(r.url)]} clase="linea" onPress={abrirEnlace}>{`Abrir en ${r.sitio || 'el navegador'}`}</Boton></View>}
+        <LaFicha r={r} />
         <Campo placeholder="Una nota" value={r.nota ?? ''} onChangeText={(v) => cambiar('recuerdos', r.id, { nota: v || undefined })} multiline maxLength={1000} />
         <Fila>
           {cofres.filter((x) => x.piezas.includes(r.id)).map((x) => <Ficha key={x.id} icono="cofre" onPress={() => router.push(`/cofre/${x.id}` as any)}>{x.nombre}</Ficha>)}
