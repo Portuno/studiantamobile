@@ -29,6 +29,7 @@ http.createServer(async (q, r) => {
   if (url.pathname.startsWith('/storage/v1/object/')) return da(200, { Key: url.pathname })
   const tabla = url.pathname.match(/^\/rest\/v1\/(\w+)/)?.[1]
   if (!tabla) return da(404, { message: 'nada' })
+  if (process.env.SIN_ALBUM && tabla.startsWith('memor')) return da(404, { code: 'PGRST205', message: 'no existe' })
   const filas = (db[tabla] ??= []); const fs = [...url.searchParams].filter(([k]) => !['select', 'order', 'limit', 'on_conflict', 'columns'].includes(k))
   const va = (f) => fs.every(([k, v]) => v.startsWith('eq.') ? String(f[k]) === v.slice(3) : v.startsWith('neq.') ? String(f[k]) !== v.slice(4) : v.startsWith('in.') ? v.slice(4, -1).split(',').map((x) => x.replace(/"/g, '')).includes(String(f[k])) : true)
   let out = []

@@ -1,14 +1,15 @@
 /** Cómo se escribe cada cosa en la base de studianta.com. Funciones puras: se prueban sin red (test/). */
-import type { Asignatura, Coleccion, Comida, Entrada, Evento, Meta, Movimiento } from './tipos.ts'
+import type { Asignatura, Cofre, Coleccion, Comida, Entrada, Evento, Meta, Movimiento, Recuerdo } from './tipos.ts'
 import { diaDe } from './fechas.ts'
 
 export const TABLA: Record<Coleccion, string> = {
   asignaturas: 'subjects', eventos: 'calendar_events', diario: 'journal_entries',
-  movimientos: 'balanza_pro_transactions', comidas: 'nutrition_entries', metas: 'board_blocks',
+  movimientos: 'balanza_pro_transactions', comidas: 'nutrition_entries', metas: 'board_blocks', recuerdos: 'memories', cofres: 'memory_boxes',
 }
 /** Las columnas que la web guarda cifradas (si la usuaria tiene contraseña de cifrado). */
 export const CIFRADAS: Partial<Record<Coleccion, string[]>> = {
   diario: ['content', 'photo', 'photos'], eventos: ['description'], movimientos: ['description', 'tags'],
+  recuerdos: ['note', 'url', 'title'], cofres: ['name'],
 }
 const n = (v: any) => (v === undefined || v === '' ? null : v)
 const num = (v: any) => (v === null || v === undefined || v === '' ? undefined : Number(v))
@@ -35,6 +36,11 @@ export const aFila: { [C in Coleccion]: (r: any) => Record<string, any> } = {
     name: m.name, description: m.description, image_url: n(m.imageUrl), checklist: m.checklist, status: m.status, sort_order: m.orden,
     progress_percentage: m.status === 'conseguido' ? 100 : m.checklist.length ? Math.round((m.checklist.filter((p) => p.done).length / m.checklist.length) * 100) : 0,
   }),
+  recuerdos: (r: Recuerdo) => ({
+    date: r.dia, created_at: r.creado, kind: r.clase, note: n(r.nota), url: n(r.url), title: n(r.titulo), site: n(r.sitio),
+    ratio: n(r.forma), seconds: n(r.segs), photo_path: n(r.rutaFoto), video_path: n(r.rutaVideo),
+  }),
+  cofres: (c: Cofre) => ({ name: c.nombre, color: c.color, created_at: c.creado, items: c.piezas }),
 }
 export const deFila: { [C in Coleccion]: (f: any) => any } = {
   asignaturas: (r): Asignatura => ({
@@ -54,6 +60,11 @@ export const deFila: { [C in Coleccion]: (f: any) => any } = {
     estimated_glucose_impact: r.estimated_glucose_impact ?? 'medium', energy_score: Number(r.energy_score) || 5, brain_food_tags: r.brain_food_tags ?? [],
   }),
   metas: (r): Meta => ({ id: r.id, name: r.name ?? '', description: r.description ?? '', imageUrl: o(r.image_url), checklist: r.checklist ?? [], status: r.status ?? 'en_proceso', orden: r.sort_order ?? 0 }),
+  recuerdos: (r): Recuerdo => ({
+    id: r.id, dia: diaDe(r.date), creado: r.created_at, clase: r.kind ?? 'foto', nota: o(r.note), url: o(r.url), titulo: o(r.title), sitio: o(r.site),
+    forma: num(r.ratio), segs: num(r.seconds), rutaFoto: o(r.photo_path), rutaVideo: o(r.video_path),
+  }),
+  cofres: (r): Cofre => ({ id: r.id, nombre: r.name ?? '', color: r.color ?? 0, creado: r.created_at, piezas: r.items ?? [] }),
 }
 /**
  * Junta lo de la nube con lo del teléfono: lo que cambió acá y no subió, manda; lo que ya no está en la nube, se va;

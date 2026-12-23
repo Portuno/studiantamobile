@@ -41,6 +41,16 @@ export type Comida = Registro & {
 export type PasoMeta = { id: string; text: string; done: boolean }
 export type Meta = Registro & { name: string; description: string; imageUrl?: string; checklist: PasoMeta[]; status: 'en_proceso' | 'conseguido' | 'archivado'; orden: number }
 
+/** Un pedacito de un día: foto, video o enlace. Lo escrito va al diario. `foto` y `video` son archivos del teléfono («m:nombre»); las rutas, su copia en la nube. */
+export type Recuerdo = Registro & {
+  dia: string; creado: string; clase: 'foto' | 'video' | 'enlace'; nota?: string
+  foto?: string; video?: string; rutaFoto?: string; rutaVideo?: string
+  /** Alto sobre ancho. */
+  forma?: number; segs?: number; url?: string; titulo?: string; sitio?: string
+}
+/** Una colección. `piezas`: ids de recuerdos y de entradas del diario, la última agregada primero. */
+export type Cofre = Registro & { nombre: string; color: number; creado: string; piezas: string[] }
+
 /** Lo que vive solo en este teléfono. */
 export type Sesion = { id: string; fecha: string; minutos: number; asignaturaId?: string; completa: boolean }
 export type Tarjeta = { id: string; asignaturaId: string; frente: string; dorso: string; caja: number; proxima: string }
@@ -50,11 +60,11 @@ export type DiaCiclo = { sangrado?: 0 | 1 | 2 | 3; sintomas?: string[]; nota?: s
 export type Ciclo = { activo: boolean; duracion: number; periodo: number; dias: Record<string, DiaCiclo> }
 export type Mensaje = { id: string; rol: 'user' | 'assistant'; texto: string; asignaturaId?: string }
 export type Perfil = { nombre: string; carrera: string; institucion: string; moneda: string; bienvenida: boolean }
-export type Ajustes = { tema: 'auto' | 'dia' | 'noche'; candado: boolean; modulos: string[]; avisos: boolean }
+export type Ajustes = { tema: 'auto' | 'dia' | 'noche'; candado: boolean; modulos: string[]; avisos: boolean; noche: boolean }
 
 export type Estado = {
   perfil: Perfil; ajustes: Ajustes
-  asignaturas: Asignatura[]; eventos: Evento[]; diario: Entrada[]; movimientos: Movimiento[]; comidas: Comida[]; metas: Meta[]
+  asignaturas: Asignatura[]; eventos: Evento[]; diario: Entrada[]; movimientos: Movimiento[]; comidas: Comida[]; metas: Meta[]; recuerdos: Recuerdo[]; cofres: Cofre[]
   /** Borrados que todavía no se avisaron a la nube: tabla → ids. */
   borrados: Record<string, string[]>
   sesiones: Sesion[]; tarjetas: Tarjeta[]; examenes: Examen[]; ciclo: Ciclo; chat: Mensaje[]
@@ -67,4 +77,4 @@ export type Estado = {
   duena: string | null
   tablero: string | null
 }
-export type Coleccion = 'asignaturas' | 'eventos' | 'diario' | 'movimientos' | 'comidas' | 'metas'
+export type Coleccion = 'asignaturas' | 'eventos' | 'diario' | 'movimientos' | 'comidas' | 'metas' | 'recuerdos' | 'cofres'

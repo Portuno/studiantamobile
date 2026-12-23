@@ -2,15 +2,15 @@
 import { useSyncExternalStore } from 'react'
 import * as Crypto from 'expo-crypto'
 import * as disco from './disco'
-import type { Ciclo, Coleccion, Estado, Registro } from './tipos'
+import type { Ciclo, Coleccion, Estado, Recuerdo, Registro } from './tipos'
 
 export const uid = () => Crypto.randomUUID()
 export const MODULOS_INICIALES = ['enfoque', 'balanza', 'ciclo', 'metas', 'energia', 'calculadora']
 const CICLO: Ciclo = { activo: false, duracion: 28, periodo: 5, dias: {} }
 export const vacio = (): Estado => ({
   perfil: { nombre: '', carrera: '', institucion: '', moneda: 'EUR', bienvenida: false },
-  ajustes: { tema: 'auto', candado: false, modulos: MODULOS_INICIALES, avisos: false },
-  asignaturas: [], eventos: [], diario: [], movimientos: [], comidas: [], metas: [], borrados: {},
+  ajustes: { tema: 'auto', candado: false, modulos: MODULOS_INICIALES, avisos: false, noche: false },
+  asignaturas: [], eventos: [], diario: [], movimientos: [], comidas: [], metas: [], recuerdos: [], cofres: [], borrados: {},
   sesiones: [], tarjetas: [], examenes: [], ciclo: CICLO, chat: [], sellos: {}, cuidados: {}, reloj: null, duena: null, tablero: null,
 })
 
@@ -74,6 +74,8 @@ export function borrar(c: Coleccion, id: string) {
   const mas: Partial<Estado> = {}
   if (c === 'asignaturas') { mas.tarjetas = estado.tarjetas.filter((t) => t.asignaturaId !== id); mas.examenes = estado.examenes.filter((t) => t.asignaturaId !== id) }
   if (c === 'diario') mas.sellos = Object.fromEntries(Object.entries(estado.sellos).filter(([, v]) => v !== id))
+  if (c === 'recuerdos') for (const m of [(r as Recuerdo).foto, (r as Recuerdo).video]) if (m?.startsWith('m:')) disco.quitarMedio(m.slice(2))
+  if ((c === 'recuerdos' || c === 'diario') && estado.cofres.some((x) => x.piezas.includes(id))) mas.cofres = estado.cofres.map((x) => (x.piezas.includes(id) ? { ...x, piezas: x.piezas.filter((p) => p !== id), _sucio: true, _v: (x._v ?? 0) + 1 } : x))
   poner({ [c]: (estado[c] as Registro[]).filter((x) => x.id !== id), borrados, ...mas } as any)
   alCambiar()
 }

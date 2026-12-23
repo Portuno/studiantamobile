@@ -17,8 +17,10 @@ import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular'
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium'
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold'
 import { bajar, cargar, usar } from '@/lib/almacen'
+import { avisarNoche } from '@/lib/avisos'
 import { arrancarNube, sincronizar } from '@/lib/nube'
 import { Boton, Fondo, T } from '@/ui/piezas'
+import { Recibir } from '@/ui/Recibir'
 import { Sello } from '@/ui/Sello'
 import { useTema } from '@/ui/tema'
 
@@ -30,7 +32,8 @@ export default function Raiz() {
   useEffect(() => {
     cargar(); setListo(true)
     void arrancarNube().catch(() => {})
-    const s = AppState.addEventListener('change', (x) => { if (x === 'active') void sincronizar(); else bajar() })
+    void avisarNoche()
+    const s = AppState.addEventListener('change', (x) => { if (x === 'active') { void sincronizar(); void avisarNoche() } else bajar() })
     if (Platform.OS === 'web') window.addEventListener('pagehide', bajar)
     return () => { s.remove(); if (Platform.OS === 'web') window.removeEventListener('pagehide', bajar) }
   }, [])
@@ -60,6 +63,7 @@ function Adentro() {
           <Stack.Screen name="bienvenida" options={{ animation: 'fade' }} />
           <Stack.Screen name="entrar" options={{ presentation: 'modal' }} />
         </Stack>
+        {Platform.OS === 'android' && bienvenida && <Recibir />}
         {afuera && <View style={{ position: 'absolute', inset: 0, backgroundColor: c.fondo }} />}
       </Candado>
     </View>

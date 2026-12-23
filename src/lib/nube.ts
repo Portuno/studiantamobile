@@ -8,9 +8,9 @@ import { abrir, aB64, cerrar, claveDeContrasena, claveDeUsuario, deB64, pareceCi
 import * as disco from './disco'
 import { aFila, CIFRADAS, deFila, juntar, TABLA } from './filas'
 import { supabase } from './supabase'
-import type { Coleccion, Registro } from './tipos'
+import type { Coleccion, Recuerdo, Registro } from './tipos'
 
-export type EstadoNube = { correo: string | null; id: string | null; fase: 'quieta' | 'subiendo' | 'error'; error?: string; ultima?: number }
+export type EstadoNube = { correo: string | null; id: string | null; fase: 'quieta' | 'subiendo' | 'error'; error?: string; ultima?: number; /** La base ya tiene las tablas del álbum (supabase/album.sql). */ album?: boolean }
 let nube: EstadoNube = { correo: null, id: null, fase: 'quieta' }
 const oyentes = new Set<() => void>()
 const pon = (x: Partial<EstadoNube>) => { nube = { ...nube, ...x }; oyentes.forEach((f) => f()) }
@@ -58,8 +58,42 @@ async function subirFoto(cubo: string, ruta: string, uri: string): Promise<strin
 }
 
 // ── subir y traer ───────────────────────────────────────────────────────
-const COLECCIONES: Coleccion[] = ['asignaturas', 'eventos', 'diario', 'movimientos', 'comidas', 'metas']
+const COLECCIONES: Coleccion[] = ['asignaturas', 'eventos', 'diario', 'movimientos', 'comidas', 'metas', 'recuerdos', 'cofres']
 const TOPE = 1000
+/** Lo que entra en el cubo del álbum; un video más pesado queda solo en el teléfono. */
+const PESO = 45_000_000
+
+/** ¿Están las tablas del álbum? Mientras no estén, el álbum vive en el teléfono y lo demás sincroniza igual. */
+async function hayAlbum(): Promise<boolean> {
+  const { error } = await supabase.from(TABLA.recuerdos).select('id').limit(1)
+  if (error && !['PGRST205', '42P01'].includes(error.code)) throw error
+  return !error
+}
+/** Sube la foto y el video de un recuerdo al cubo privado. */
+async function subirMedios(id: string, r: Recuerdo): Promise<Recuerdo> {
+  const out = { ...r }
+  for (const [local, ruta, ext, tipo] of [['foto', 'rutaFoto', 'jpg', 'image/jpeg'], ['video', 'rutaVideo', 'mp4', 'video/mp4']] as const) {
+    const m = r[local]
+    if (!m?.startsWith('m:') || r[ruta]) continue
+    const b = await disco.bytesMedio(m.slice(2))
+    if (!b || b.length > PESO) continue
+    const donde = `${id}/${r.id}.${ext}`
+    const { error } = await supabase.storage.from('memories').upload(donde, b, { contentType: tipo, upsert: true })
+    if (error) throw error
+    out[ruta] = donde
+  }
+  return out
+}
+const firmadas = new Map<string, { u: string; hasta: number }>()
+/** Una dirección que vence, para ver una foto del cubo privado en otro teléfono. */
+export async function firmar(ruta: string): Promise<string | null> {
+  const f = firmadas.get(ruta)
+  if (f && f.hasta > Date.now()) return f.u
+  const { data } = await supabase.storage.from('memories').createSignedUrl(ruta, 3600)
+  if (!data) return null
+  firmadas.set(ruta, { u: data.signedUrl, hasta: Date.now() + 50 * 60_000 })
+  return data.signedUrl
+}
 
 async function tablero(id: string): Promise<string> {
   const { data, error } = await supabase.from('vision_boards').select('id').eq('user_id', id).order('created_at', { ascending: true }).limit(1)
@@ -73,6 +107,7 @@ async function subir(c: Coleccion, id: string) {
   const tabla = TABLA[c]
   const idos = ver().borrados[c] ?? []
   if (idos.length) {
+    if (c === 'recuerdos') { const { error } = await supabase.storage.from('memories').remove(idos.flatMap((x) => [`${id}/${x}.jpg`, `${id}/${x}.mp4`])); if (error) throw error }
     const { error } = await supabase.from(tabla).delete().in('id', idos)
     if (error) throw error
     poner({ borrados: { ...ver().borrados, [c]: (ver().borrados[c] ?? []).filter((x) => !idos.includes(x)) } })
@@ -84,6 +119,7 @@ async function subir(c: Coleccion, id: string) {
       reg = { ...reg, photos: await Promise.all(reg.photos.map((u: string, i: number) => (enNube(u) ? u : subirFoto('journal-photos', `${id}/${r.id}/${r.id}_${i}.jpg`, u)))) }
     }
     if (c === 'metas' && reg.imageUrl && !enNube(reg.imageUrl)) reg = { ...reg, imageUrl: await subirFoto('vision-board-images', `${id}/${ver().tablero}/${r.id}.jpg`, reg.imageUrl) }
+    if (c === 'recuerdos') reg = await subirMedios(id, reg)
     const fila = aFila[c](reg)
     for (const col of CIFRADAS[c] ?? []) if (col in fila) fila[col] = cierra(fila[col])
     const dueno = c === 'metas' ? { board_id: ver().tablero } : { user_id: id }
@@ -93,12 +129,12 @@ async function subir(c: Coleccion, id: string) {
     const { error } = await q
     if (error) throw new Error(`${tabla}: ${error.message}`)
     // Si cambió mientras subía, sigue pendiente. Las fotos ya subidas quedan con su dirección nueva.
-    poner({ [c]: (ver()[c] as any[]).map((x) => (x.id !== r.id ? x : x._v === r._v ? { ...x, ...(c === 'diario' ? { photos: reg.photos } : c === 'metas' ? { imageUrl: reg.imageUrl } : {}), _sucio: false, _nube: true } : { ...x, _nube: true })) } as any)
+    poner({ [c]: (ver()[c] as any[]).map((x) => (x.id !== r.id ? x : x._v === r._v ? { ...x, ...(c === 'diario' ? { photos: reg.photos } : c === 'metas' ? { imageUrl: reg.imageUrl } : c === 'recuerdos' ? { rutaFoto: reg.rutaFoto, rutaVideo: reg.rutaVideo } : {}), _sucio: false, _nube: true } : { ...x, _nube: true })) } as any)
   }
 }
 async function traer(c: Coleccion, id: string) {
   let q = supabase.from(TABLA[c]).select('*').limit(TOPE)
-  q = c === 'metas' ? q.eq('board_id', ver().tablero!).neq('status', 'archivado').order('sort_order') : q.eq('user_id', id).order(c === 'asignaturas' ? 'created_at' : 'date', { ascending: false })
+  q = c === 'metas' ? q.eq('board_id', ver().tablero!).neq('status', 'archivado').order('sort_order') : q.eq('user_id', id).order(c === 'asignaturas' || c === 'cofres' ? 'created_at' : 'date', { ascending: false })
   const { data, error } = await q
   if (error) throw new Error(`${TABLA[c]}: ${error.message}`)
   const filas = (data ?? []).map((f: any) => {
@@ -108,7 +144,9 @@ async function traer(c: Coleccion, id: string) {
     const r = deFila[c](g)
     return mal ? { ...r, _cerrado: true } : r
   })
-  poner({ [c]: juntar(ver()[c] as any[], filas, ver().borrados[c] ?? [], filas.length < TOPE) } as any)
+  let junto = juntar(ver()[c] as any[], filas, ver().borrados[c] ?? [], filas.length < TOPE)
+  if (c === 'recuerdos') { const mios = new Map(ver().recuerdos.map((r) => [r.id, r])); junto = junto.map((r) => { const m = mios.get(r.id); return m ? { ...r, foto: m.foto, video: m.video } : r }) }
+  poner({ [c]: junto } as any)
 }
 async function perfil(id: string, correo: string) {
   const { data, error } = await supabase.from('profiles').select('*').eq('id', id).maybeSingle()
@@ -144,9 +182,12 @@ export function sincronizar(): Promise<void> {
         const { data } = await supabase.from('vision_boards').select('id').eq('user_id', id).order('created_at', { ascending: true }).limit(1)
         if (data?.[0]) poner({ tablero: data[0].id })
       }
+      const album = await hayAlbum()
+      pon({ album })
       // Cada colección por su lado: si una falla, las demás igual llegan.
       await Promise.all(COLECCIONES.map(async (c) => {
         if (c === 'metas' && !ver().tablero) return
+        if ((c === 'recuerdos' || c === 'cofres') && !album) return
         try { await subir(c, id); if (nube.id === id) await traer(c, id) } catch (e: any) { fallas.push(e?.message ?? String(e)) }
       }))
     } catch (e: any) { fallas.push(e?.message ?? String(e)) }

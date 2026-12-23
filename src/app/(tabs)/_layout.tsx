@@ -39,7 +39,7 @@ export default function Solapas() {
             <View style={{ backgroundColor: c.barra, borderRadius: 44, padding: 5 }}><Sello t={70} aro={aro(e, clave())} /></View>
           </Pressable>
           <TabTrigger name="calendario" href="/calendario" asChild><Solapa icono="calendario" nombre="Calendario" /></TabTrigger>
-          <TabTrigger name="diario" href="/diario" asChild><Solapa icono="pluma" nombre="Diario" /></TabTrigger>
+          <TabTrigger name="diario" href="/diario" asChild><Solapa icono="album" nombre="Álbum" /></TabTrigger>
         </View>
       </TabList>
       <Atanor abierta={atanor} cerrar={() => setAtanor(false)} />

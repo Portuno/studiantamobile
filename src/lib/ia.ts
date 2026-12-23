@@ -2,6 +2,7 @@
 import { Platform } from 'react-native'
 import { fetch as fetchExpo } from 'expo/fetch'
 import { API } from './config'
+import type { Enlace } from './enlaces'
 import { supabase } from './supabase'
 import * as disco from './disco'
 
@@ -29,6 +30,7 @@ async function llamar(ruta: string, cuerpo: any, tipo: string, senal?: AbortSign
 export async function pedir<T = any>(tarea: string, datos: object): Promise<T> {
   return (await llamar('/api/ia', JSON.stringify({ tarea, datos }), 'application/json')).json()
 }
+export async function pedirEnlace(url: string): Promise<Enlace & { foto?: string }> { return (await llamar('/api/enlace', JSON.stringify({ url }), 'application/json')).json() }
 export async function conversar(datos: object, alLlegar: (todo: string) => void, senal?: AbortSignal): Promise<string> {
   const r = await llamar('/api/ia', JSON.stringify({ tarea: 'oraculo', datos }), 'application/json', senal)
   const lector = r.body?.getReader()

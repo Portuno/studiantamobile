@@ -12,7 +12,7 @@ import { abrir, cerrar, claveDeContrasena, claveDeUsuario, pareceCifrado } from 
 
 const ciclo = (dias: any = {}, x: any = {}) => ({ activo: true, duracion: 28, periodo: 5, dias, ...x })
 const asig = (x: any = {}) => ({ id: 'a1', name: 'Civil', career: '', status: 'Cursando', absences: 0, maxAbsences: 0, milestones: [], schedules: [], notes: [], materials: [], ...x })
-const estado = (x: any = {}) => ({ perfil: { nombre: 'Ana', carrera: '', institucion: '', moneda: 'EUR' }, asignaturas: [], eventos: [], diario: [], movimientos: [], comidas: [], sesiones: [], examenes: [], cuidados: {}, sellos: {}, ciclo: ciclo({}, { activo: false }), ...x }) as any
+const estado = (x: any = {}) => ({ perfil: { nombre: 'Ana', carrera: '', institucion: '', moneda: 'EUR' }, asignaturas: [], eventos: [], diario: [], movimientos: [], comidas: [], recuerdos: [], cofres: [], sesiones: [], examenes: [], cuidados: {}, sellos: {}, ciclo: ciclo({}, { activo: false }), ...x }) as any
 const texto = (t: { t: string }[]) => t.map((x) => x.t).join('')
 
 test('fechas: sumar cruza meses, años y cambios de hora', () => {

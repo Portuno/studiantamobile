@@ -21,7 +21,20 @@ export function conservar(uri: string, nombre: string): string {
   new File(uri).copySync(destino)
   return destino.uri
 }
+/** Fotos y videos del álbum: se guardan por nombre, porque en iPhone la carpeta cambia de lugar con cada versión. */
+const medio = (nombre: string) => new File(new Directory(Paths.document, 'fotos'), nombre)
+export async function guardarMedio(uri: string, nombre: string) { conservar(uri, nombre) }
+export function rutaMedio(nombre: string): string | null { try { const f = medio(nombre); return f.exists ? f.uri : null } catch { return null } }
+export async function abrirMedio(nombre: string): Promise<string | null> { return rutaMedio(nombre) }
+export function quitarMedio(nombre: string) { try { const f = medio(nombre); if (f.exists) f.delete() } catch {} }
+export async function bytesMedio(nombre: string): Promise<Uint8Array | null> { return rutaMedio(nombre) ? medio(nombre).bytes() : null }
 export async function bytesDe(uri: string): Promise<Uint8Array> { return new File(uri).bytes() }
+export function escribirBytes(nombre: string, b: Uint8Array): string {
+  const f = new File(Paths.cache, nombre)
+  if (f.exists) f.delete()
+  f.create(); f.writeSync(b)
+  return f.uri
+}
 export function escribirSalida(nombre: string, texto: string): string {
   const f = new File(Paths.cache, nombre)
   if (f.exists) f.delete()

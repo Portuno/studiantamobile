@@ -4,8 +4,8 @@ import { Falla } from './nan'
 
 const vistos = new Map<string, { id: string; hasta: number }>()
 const usos = new Map<string, number[]>()
-const POR_HORA = 60
-export async function quien(req: Request): Promise<string> {
+const POR_HORA = { ia: 60, enlace: 200 }
+export async function quien(req: Request, para: keyof typeof POR_HORA = 'ia'): Promise<string> {
   const t = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '')
   if (!t) throw new Falla(401, 'Entrá a tu cuenta para hablar con el Oráculo.')
   let v = vistos.get(t)
@@ -17,10 +17,10 @@ export async function quien(req: Request): Promise<string> {
     vistos.set(t, v)
   }
   const hora = Date.now() - 3_600_000
-  const mios = (usos.get(v.id) ?? []).filter((x) => x > hora)
-  if (mios.length >= POR_HORA) throw new Falla(429, 'Mucho por hoy en tan poco tiempo. Descansá un rato y seguimos.')
+  const mios = (usos.get(para + v.id) ?? []).filter((x) => x > hora)
+  if (mios.length >= POR_HORA[para]) throw new Falla(429, 'Mucho por hoy en tan poco tiempo. Descansá un rato y seguimos.')
   mios.push(Date.now())
-  usos.set(v.id, mios)
+  usos.set(para + v.id, mios)
   return v.id
 }
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'POST, OPTIONS' }

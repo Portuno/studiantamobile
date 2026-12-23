@@ -28,7 +28,7 @@ export function aro(e: Estado, k: string): [boolean, boolean, boolean] {
   return [
     e.sesiones.some((s) => s.fecha.slice(0, 10) === k && s.minutos >= 5) || e.asignaturas.some((a) => a.notes.some((n) => n.date && diaDe(n.date) === k)) || e.examenes.some((x) => x.terminado && x.fecha === k),
     !!e.cuidados[k]?.length || e.comidas.some((c) => c.date === k) || !!e.ciclo.dias[k],
-    e.diario.some((d) => diaDe(d.date) === k),
+    e.diario.some((d) => diaDe(d.date) === k) || e.recuerdos.some((r) => r.dia === k),
   ]
 }
 export type Trozo = { t: string; ir?: string }
