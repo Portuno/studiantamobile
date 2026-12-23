@@ -128,3 +128,17 @@ export async function oir(audio: Blob, nombre: string): Promise<string> {
   if (!r.ok) throw new Falla(502, 'No pude escuchar el audio. Probá de nuevo.')
   return String(((await r.json()) as any).text ?? '').trim()
 }
+
+let ultimo = { es: '', hasta: 0 }
+/** «si», «falta la clave», «clave rechazada» o «sin respuesta». Se recuerda un minuto. */
+export async function conectado(): Promise<string> {
+  if (!process.env.NAN_API_KEY?.trim()) return 'falta la clave'
+  if (ultimo.hasta > Date.now()) return ultimo.es
+  let es = 'sin respuesta'
+  try {
+    const r = await fetch(`${base()}/models`, { headers: { authorization: `Bearer ${clave()}` }, signal: AbortSignal.timeout(10_000) })
+    es = r.ok ? 'si' : r.status === 401 || r.status === 403 ? 'clave rechazada' : 'sin respuesta'
+  } catch {}
+  ultimo = { es, hasta: Date.now() + 60_000 }
+  return es
+}

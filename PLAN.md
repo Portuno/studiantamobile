@@ -6,8 +6,8 @@
 Hoy con la semana en miniaturas y el mural · fotos y videos de a varios · canciones, lugares y enlaces con su imagen · compartir a Studianta desde otras apps (Android) · pregunta del día · negrita, cursiva y listas · cofres · lo que vuelve · recordatorio de la noche.
 
 ## Hasta el 31/12: que ande en teléfonos de verdad
-- [ ] Clave de NaN en Expo (Lautaro)
-- [ ] Correr `supabase/album.sql` (Lautaro): sin eso, el álbum vive en un solo teléfono
+- [x] Clave de NaN en Expo (Lautaro)
+- [x] Correr `supabase/album.sql` (Lautaro): sin eso, el álbum vive en un solo teléfono
 - [ ] `studianta://entrar` en los retornos de Supabase, para entrar con Google (Lautaro)
 - [ ] Probar en Android: cámara, varias fotos, video largo, compartir desde Spotify y Maps, avisos, huella, sincronizar
 - [ ] Arreglar lo que salga de ahí

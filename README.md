@@ -10,4 +10,6 @@ Todo lo que una chica necesita, en un mismo lugar. Expo SDK 58, Android, iOS y w
 
 Publicar: `npm run publicar:web` (servidor y web) · `npm run publicar:app` (actualiza los teléfonos) · `npx eas-cli build -p android --profile production` (APK).
 
+Después de publicar, https://studianta.expo.app/api/estado tiene que decir `{"oraculo":"si"}`; la dirección principal puede tardar unos minutos en pasar a la versión nueva. En Expo, `NAN_API_KEY` va como Sensitive: las Secret no llegan al servidor.
+
 Qué falta para la 1.0: `PLAN.md`.
