@@ -24,7 +24,7 @@ export default function UnRecuerdo() {
   const t = largo(r.dia)
   const abrirEnlace = () => { if (r.url && /^https?:/i.test(r.url)) Linking.openURL(r.url).catch(() => decir('No se pudo abrir el enlace')) }
   const compartir = async () => { try { if (r.url) return abrirEnlace(); if (medio) await Sharing.shareAsync(medio, { mimeType: r.clase === 'video' ? 'video/mp4' : 'image/jpeg' }) } catch { decir('No se pudo compartir') } }
-  const forma = formaDe(r)
+  const forma = r.clase === 'enlace' ? formaDe(r) : Math.min(1.8, Math.max(0.4, r.forma || 1))
   return (
     <Subir style={{ justifyContent: 'flex-start' }}>
       <Pantalla volver titulo={t[0].toUpperCase() + t.slice(1)} accion={Platform.OS !== 'web' && r.clase !== 'enlace' && medio?.startsWith('file:') ? <BotonIcono n="compartir" nombre="Compartir" onPress={() => void compartir()} /> : undefined}>

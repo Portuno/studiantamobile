@@ -7,7 +7,7 @@ import { agregar, borrar, cambiar, uid, ver } from '@/lib/almacen'
 import { momento } from '@/lib/album'
 import { darFormato, type Formato } from '@/lib/formato'
 import * as disco from '@/lib/disco'
-import { clave, diaDe, largo } from '@/lib/fechas'
+import { clave, diaDe, largo, medio } from '@/lib/fechas'
 import { elegir } from '@/lib/fotos'
 import type { Animo } from '@/lib/tipos'
 import { EnCofres } from '@/ui/Album'
@@ -46,7 +46,7 @@ export default function Escribir() {
     }
     router.back()
   }
-  const titulo = largo(e ? diaDe(e.date) : dia ?? clave())
+  const titulo = (() => { const k = e ? diaDe(e.date) : dia ?? clave(); return `${largo(k).split(' ')[0]} ${medio(k)}` })()
   if (id && !e) return <Pantalla volver titulo="Diario"><Vacio texto="Esta entrada ya no está." /></Pantalla>
   if (e?._cerrado) return <Pantalla volver titulo={titulo}><Vacio texto="Esta entrada está cifrada con tu contraseña de la web y no se pudo abrir en este teléfono. Sigue intacta en studianta.com." /></Pantalla>
   if (!abierta) return <Pantalla volver titulo={titulo}><View style={{ alignItems: 'center', gap: 18, paddingTop: 60 }}><Icono n="candado" t={44} color={c.suave} /><T tipo="lectura" suave centro>Esta entrada tiene candado.</T><Boton onPress={() => void abrir()}>Abrir</Boton></View></Pantalla>

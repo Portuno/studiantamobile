@@ -11,8 +11,9 @@ import { sembrar } from './sembrar.mjs'
 const APP = join(dirname(fileURLToPath(import.meta.url)), '..')
 const env = process.env.NAN_ENV || join(homedir(), 'dev/depromastro/.env')
 const nan = process.env.NAN_API_KEY || (existsSync(env) ? readFileSync(env, 'utf8').match(/^NAN_API_KEY=(.*)$/m)?.[1].trim().replace(/^["']|["']$/g, '') : '') || ''
-const db = {}, u = { id: randomUUID(), aud: 'authenticated', role: 'authenticated', email: 'prueba@studianta.test', user_metadata: {}, app_metadata: {}, created_at: new Date().toISOString() }
+const db = {}, u = { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'prueba@studianta.test', user_metadata: {}, app_metadata: {}, created_at: new Date().toISOString() }
 sembrar(db, u.id)
+let sinAlbum = false
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
 const sesion = () => { const exp = Math.floor(Date.now() / 1000) + 3600; return { access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: u.id, exp, email: u.email })}.x`, token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: 'r', user: u } }
 const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' }
@@ -22,6 +23,7 @@ http.createServer(async (q, r) => {
   const trozos = []; for await (const x of q) trozos.push(x)
   let b; try { b = JSON.parse(Buffer.concat(trozos).toString()) } catch {}
   if (url.pathname === '/_db') return da(200, db)
+  if (url.pathname === '/_album') { sinAlbum = url.search === '?no'; return da(200, { sinAlbum }) } // como si faltara correr supabase/album.sql
   if (url.pathname.startsWith('/auth/v1/token')) return b?.password === 'mala123' ? da(400, { code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' }) : da(200, sesion())
   if (url.pathname === '/auth/v1/signup') return da(200, sesion())
   if (url.pathname === '/auth/v1/user') return /^Bearer .+\.x$/.test(q.headers.authorization ?? '') ? da(200, u) : da(401, { msg: 'no' })
@@ -29,7 +31,7 @@ http.createServer(async (q, r) => {
   if (url.pathname.startsWith('/storage/v1/object/')) return da(200, { Key: url.pathname })
   const tabla = url.pathname.match(/^\/rest\/v1\/(\w+)/)?.[1]
   if (!tabla) return da(404, { message: 'nada' })
-  if (process.env.SIN_ALBUM && tabla.startsWith('memor')) return da(404, { code: 'PGRST205', message: 'no existe' })
+  if (sinAlbum && tabla.startsWith('memor')) return da(404, { code: 'PGRST205', message: 'no existe' })
   const filas = (db[tabla] ??= []); const fs = [...url.searchParams].filter(([k]) => !['select', 'order', 'limit', 'on_conflict', 'columns'].includes(k))
   const va = (f) => fs.every(([k, v]) => v.startsWith('eq.') ? String(f[k]) === v.slice(3) : v.startsWith('neq.') ? String(f[k]) !== v.slice(4) : v.startsWith('in.') ? v.slice(4, -1).split(',').map((x) => x.replace(/"/g, '')).includes(String(f[k])) : true)
   let out = []

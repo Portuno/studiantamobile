@@ -29,6 +29,13 @@ export async function abrirMedio(nombre: string): Promise<string | null> { retur
 export function quitarMedio(nombre: string) { try { const f = medio(nombre); if (f.exists) f.delete() } catch {} }
 export async function bytesMedio(nombre: string): Promise<Uint8Array | null> { return rutaMedio(nombre) ? medio(nombre).bytes() : null }
 export async function bytesDe(uri: string): Promise<Uint8Array> { return new File(uri).bytes() }
+/** Borra las fotos y videos que ya no usa nadie. `usa` dice si un archivo sigue nombrado en algún lado. */
+export async function limpiarMedios(usa: (nombre: string) => boolean) {
+  try {
+    const dir = new Directory(Paths.document, 'fotos')
+    if (dir.exists) for (const f of dir.list()) if (f instanceof File && !usa(f.name)) f.delete()
+  } catch {}
+}
 export function escribirBytes(nombre: string, b: Uint8Array): string {
   const f = new File(Paths.cache, nombre)
   if (f.exists) f.delete()

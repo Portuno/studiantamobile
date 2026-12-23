@@ -26,6 +26,7 @@ export async function abrirMedio(nombre: string): Promise<string | null> {
 export function quitarMedio(nombre: string) { const u = abiertos.get(nombre); if (u) URL.revokeObjectURL(u); abiertos.delete(nombre); void pedir('readwrite', (s) => s.delete(nombre)).catch(() => {}) }
 export async function bytesMedio(nombre: string): Promise<Uint8Array | null> { const b = (await pedir('readonly', (s) => s.get(nombre))) as Blob | undefined; return b ? new Uint8Array(await b.arrayBuffer()) : null }
 export async function bytesDe(uri: string): Promise<Uint8Array> { return new Uint8Array(await (await fetch(uri)).arrayBuffer()) }
+export async function limpiarMedios(usa: (nombre: string) => boolean) { try { for (const k of await pedir('readonly', (s) => s.getAllKeys())) if (!usa(String(k))) quitarMedio(String(k)) } catch {} }
 export const escribirBytes = (_nombre: string, b: Uint8Array): string => URL.createObjectURL(new Blob([b as any]))
 export function escribirSalida(nombre: string, texto: string): string {
   const u = URL.createObjectURL(new Blob([texto], { type: 'application/json' }))

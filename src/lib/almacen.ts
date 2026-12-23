@@ -79,8 +79,11 @@ export function borrar(c: Coleccion, id: string) {
   poner({ [c]: (estado[c] as Registro[]).filter((x) => x.id !== id), borrados, ...mas } as any)
   alCambiar()
 }
+/** Después de vaciar la app: que las fotos tampoco queden en el teléfono. */
+export function limpiar() { const todo = JSON.stringify(estado); void disco.limpiarMedios((n) => todo.includes(n)) }
 /** Deja la app como recién instalada (conserva el tema). */
 export function empezarDeNuevo() {
   poner({ ...vacio(), ajustes: { ...vacio().ajustes, tema: estado.ajustes.tema } })
   bajar()
+  limpiar()
 }

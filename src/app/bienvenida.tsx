@@ -36,7 +36,7 @@ export default function Bienvenida() {
             <Boton apagado={!nombre.trim()} onPress={() => setPaso(2)}>Seguir</Boton>
           </>}
           {paso === 2 && <>
-            <View style={{ gap: 8 }}><T tipo="titulo" centro>¿Qué querés tener a mano?</T><T tipo="lectura" suave centro>Materias, calendario, diario y Oráculo ya están. Lo demás lo elegís vos y lo cambiás cuando quieras.</T></View>
+            <View style={{ gap: 8 }}><T tipo="titulo" centro>¿Qué querés tener a mano?</T><T tipo="lectura" suave centro>Tu álbum, materias, calendario y Oráculo ya están. Lo demás lo elegís vos y lo cambiás cuando quieras.</T></View>
             <Fila style={{ justifyContent: 'center' }}>{MODULOS.map((m) => <Ficha key={m.id} icono={m.icono} puesta={mods.includes(m.id)} onPress={() => setMods((x) => (x.includes(m.id) ? x.filter((y) => y !== m.id) : [...x, m.id]))}>{m.nombre}</Ficha>)}</Fila>
             <Boton onPress={terminar}>Abrir mi primera carta</Boton>
           </>}

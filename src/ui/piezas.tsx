@@ -31,9 +31,12 @@ export function Fondo({ children }: { children: ReactNode }) {
   return <LinearGradient colors={[c.fondo, c.fondo2]} style={{ flex: 1 }}>{children}</LinearGradient>
 }
 /** Una pantalla con su cabecera. `volver`: las que se abren encima. */
-export function Pantalla({ titulo, volver, accion, children, fijo, pie, sinScroll }: { titulo?: string; volver?: boolean; accion?: ReactNode; children: ReactNode; fijo?: ReactNode; pie?: ReactNode; sinScroll?: boolean }) {
+/** `arriba`: cuando cambia, la pantalla vuelve al principio. */
+export function Pantalla({ titulo, volver, accion, children, fijo, pie, sinScroll, arriba }: { arriba?: string; titulo?: string; volver?: boolean; accion?: ReactNode; children: ReactNode; fijo?: ReactNode; pie?: ReactNode; sinScroll?: boolean }) {
   const s = useSafeAreaInsets()
   const c = useTema()
+  const rollo = useRef<React.ComponentRef<typeof ScrollView>>(null), antes = useRef(arriba)
+  useEffect(() => { if (antes.current !== arriba) { antes.current = arriba; rollo.current?.scrollTo({ y: 0, animated: false }) } }, [arriba])
   return (
     <Fondo>
       <View style={{ paddingTop: s.top + 6, paddingHorizontal: 20, flex: 1, width: '100%', maxWidth: 620, alignSelf: 'center' }}>
@@ -46,7 +49,7 @@ export function Pantalla({ titulo, volver, accion, children, fijo, pie, sinScrol
         )}
         {fijo}
         {sinScroll ? <View style={{ flex: 1 }}>{children}</View> : (
-          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" style={{ marginHorizontal: -20 }}
+          <ScrollView ref={rollo} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" style={{ marginHorizontal: -20 }}
             contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: volver ? s.bottom + 40 : 132, gap: 18 }}>{children}</ScrollView>
         )}
       </View>

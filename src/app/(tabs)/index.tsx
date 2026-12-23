@@ -62,7 +62,7 @@ export default function Hoy() {
   const tituloDia = `${largo(dia)[0].toUpperCase()}${largo(dia).slice(1)}`
   return (
     <View style={{ flex: 1 }}>
-    <Pantalla titulo={!esHoy ? tituloDia : `${saludo}${e.perfil.nombre ? `, ${e.perfil.nombre.split(' ')[0]}` : ''}`} accion={esHoy ? <BotonIcono n="persona" nombre="Tu perfil" onPress={() => router.push('/perfil')} /> : <Boton clase="texto" onPress={() => setElegido(null)}>Hoy</Boton>}>
+    <Pantalla arriba={dia} titulo={!esHoy ? tituloDia : `${saludo}${e.perfil.nombre ? `, ${e.perfil.nombre.split(' ')[0]}` : ''}`} accion={esHoy ? <BotonIcono n="persona" nombre="Tu perfil" onPress={() => router.push('/perfil')} /> : <Boton clase="texto" onPress={() => setElegido(null)}>Hoy</Boton>}>
       <Semana hoy={hoy} valor={dia} elegir={(k) => setElegido(k === hoy ? null : k)} dias={dias} sellos={e.sellos} />
       {!esHoy && album}
       {esHoy && <>
@@ -74,7 +74,7 @@ export default function Hoy() {
               ? <Text key={i} accessibilityRole="link" onPress={() => { toque(); router.push(x.ir as any) }} style={{ fontFamily: F.cuerpoM, color: c.rosaTinta, textDecorationLine: 'underline' }}>{x.t}</Text> : x.t)}
           </Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={sellado ? 'Día sellado. Ver en el diario' : 'Sellar el día'} onPress={() => (sellado ? router.push({ pathname: '/escribir', params: { id: e.sellos[hoy] } }) : setSellar(true))} style={({ pressed }) => ({ position: 'absolute', bottom: 0, alignSelf: 'center', transform: [{ scale: pressed ? 0.95 : 1 }] })}>
+        <Pressable accessibilityRole="button" accessibilityLabel={sellado ? 'Día sellado. Ver lo que escribiste' : 'Sellar el día'} onPress={() => (sellado ? router.push({ pathname: '/escribir', params: { id: e.sellos[hoy] } }) : setSellar(true))} style={({ pressed }) => ({ position: 'absolute', bottom: 0, alignSelf: 'center', transform: [{ scale: pressed ? 0.95 : 1 }] })}>
           <View style={{ borderRadius: 70, backgroundColor: c.papel }}><Sello t={104} aro={a} apagado={!sellado} /></View>
         </Pressable>
       </View>

@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 import { Platform } from 'react-native'
 import * as Crypto from 'expo-crypto'
 import * as SecureStore from 'expo-secure-store'
-import { avisarA, poner, ver, vacio } from './almacen'
+import { avisarA, limpiar, poner, ver, vacio } from './almacen'
 import { abrir, aB64, cerrar, claveDeContrasena, claveDeUsuario, deB64, pareceCifrado } from './cifrado'
 import * as disco from './disco'
 import { aFila, CIFRADAS, deFila, juntar, TABLA } from './filas'
@@ -201,7 +201,7 @@ avisarA(() => { if (!nube.id) return; if (reloj) clearTimeout(reloj); reloj = se
 async function entro(u: { id: string; email?: string }) {
   if (nube.id === u.id) return
   // Los datos de otra cuenta no se mezclan ni se suben a esta.
-  if (ver().duena && ver().duena !== u.id) poner({ ...vacio(), ajustes: ver().ajustes })
+  if (ver().duena && ver().duena !== u.id) { poner({ ...vacio(), ajustes: ver().ajustes }); limpiar() }
   poner({ duena: u.id })
   pon({ id: u.id, correo: u.email ?? '' })
   try { await perfil(u.id, u.email ?? '') } catch (e: any) { pon({ fase: 'error', error: e?.message }) }
@@ -222,5 +222,5 @@ export async function salir(olvidar: boolean) {
   await supabase.auth.signOut({ scope: 'local' })
   if (Platform.OS !== 'web' && id) await SecureStore.deleteItemAsync(`llave-${id}`)
   llave = null
-  if (olvidar) poner({ ...vacio(), ajustes: ver().ajustes })
+  if (olvidar) { poner({ ...vacio(), ajustes: ver().ajustes }); limpiar() }
 }

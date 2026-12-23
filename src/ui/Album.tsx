@@ -1,5 +1,5 @@
 /** El álbum en pantalla: tarjetas, mural de dos columnas, la semana en miniaturas, sumar algo y los cofres. */
-import { memo, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, FlatList, Platform, Pressable, Text, useWindowDimensions, View } from 'react-native'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
@@ -43,7 +43,7 @@ export const Losa = memo(function Losa({ p, onPress, marcada }: { p: Pieza; onPr
           : p.entrada.content ? <Rico tam={15.5}>{asomo(p.entrada.content)}</Rico> : null}</View>
       </> : <>
         {img && <Foto img={img} style={{ width: '100%', aspectRatio: 1 / formaDe(p.recuerdo) }} />}
-        {p.clase === 'video' && <View style={[{ alignItems: 'center', justifyContent: 'center' }, img ? { position: 'absolute', right: 9, top: 9 } : { height: 130 }]}>
+        {p.clase === 'video' && <View style={[{ alignItems: 'center', justifyContent: 'center' }, img ? { position: 'absolute', right: 9, bottom: p.recuerdo.nota ? undefined : 9, top: p.recuerdo.nota ? 9 : undefined } : { height: 130 }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 13, paddingHorizontal: 9, height: 26, backgroundColor: 'rgba(30,14,26,0.62)' }}><Icono n="play" t={11} color="#fff" g={2.4} />{p.recuerdo.segs ? <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: F.uiM, fontSize: 11.5, color: '#fff' }}>{p.recuerdo.segs}s</Text> : null}</View>
         </View>}
         {p.clase === 'enlace' && <View style={{ padding: 13, gap: 3 }}>
@@ -52,7 +52,7 @@ export const Losa = memo(function Losa({ p, onPress, marcada }: { p: Pieza; onPr
         </View>}
         {!!p.recuerdo.nota && <T tipo="lectura" numberOfLines={3} style={{ fontSize: 15.5, lineHeight: 21, padding: 13, paddingTop: p.clase === 'enlace' ? 0 : 10 }}>{p.recuerdo.nota}</T>}
       </>}
-      {marcada !== undefined && <View style={{ position: 'absolute', top: 8, left: 8, width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: '#fff', backgroundColor: marcada ? c.rosaTinta : 'rgba(30,14,26,0.4)', alignItems: 'center', justifyContent: 'center' }}>{marcada && <Icono n="listo" t={15} color={c.noche ? c.fondo : '#fff'} g={3} />}</View>}
+      {marcada !== undefined && <View style={{ position: 'absolute', top: 8, right: 8, width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: '#fff', backgroundColor: marcada ? c.rosaTinta : 'rgba(30,14,26,0.4)', alignItems: 'center', justifyContent: 'center' }}>{marcada && <Icono n="listo" t={15} color={c.noche ? c.fondo : '#fff'} g={3} />}</View>}
     </Pressable>
   )
 })
@@ -67,9 +67,13 @@ export function Semana({ hoy, valor, elegir, dias, sellos }: { hoy: string; valo
   const ancho = Math.min(useWindowDimensions().width, 620) - 40
   const lunes = sumar(hoy, -((deClave(hoy).getDay() + 6) % 7))
   const semanas = useMemo(() => Array.from({ length: 105 }, (_, i) => sumar(lunes, -7 * i)), [lunes])
-  const [inicio] = useState(() => Math.max(0, semanas.findIndex((s) => s <= valor)))
+  const cual = Math.max(0, semanas.findIndex((s) => s <= valor))
+  const [inicio] = useState(cual)
+  const tira = useRef<FlatList>(null), puesta = useRef(cual)
+  // Si el día elegido está en otra semana (un recuerdo que vuelve, «Hoy»), la tira va hasta ahí.
+  useEffect(() => { if (puesta.current !== cual) { puesta.current = cual; tira.current?.scrollToIndex({ index: cual, animated: true }) } }, [cual])
   return (
-    <FlatList horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false} data={semanas} keyExtractor={(s) => s} key={ancho} initialNumToRender={2} windowSize={3} initialScrollIndex={inicio}
+    <FlatList ref={tira} onMomentumScrollEnd={(e) => { puesta.current = Math.round(e.nativeEvent.contentOffset.x / ancho) }} horizontal inverted pagingEnabled showsHorizontalScrollIndicator={false} data={semanas} keyExtractor={(s) => s} key={ancho} initialNumToRender={2} windowSize={3} initialScrollIndex={inicio}
       getItemLayout={(_, i) => ({ length: ancho, offset: ancho * i, index: i })} style={{ width: ancho, flexGrow: 0 }} extraData={[valor, dias, sellos, c]}
       renderItem={({ item }) => (
         <View style={{ width: ancho, flexDirection: 'row', gap: 6 }}>{Array.from({ length: 7 }, (_, i) => sumar(item, i)).map((k) => {
